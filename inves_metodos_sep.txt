@@ -1,0 +1,275 @@
+INVESTIGACIÓN MATEMÁTICA Y DE PROCESAMIENTO DE AUDIO
+
+Diseño de bases mixtas y estimadores robustos para MOTOR_MVSEP-SGM — Proyecto SDV/SDI
+
+Asume el papel de un investigador especializado en procesamiento digital de señales, separación de fuentes musicales, estadística robusta, estimación de señales y procesamiento de audio estéreo.
+
+Tu tarea es estudiar y proponer una arquitectura matemática mejorada para la sección de agregación y estimación de consenso del proyecto MOTOR_MVSEP-SGM.
+
+No queremos una explicación estadística genérica. Necesitamos una investigación rigurosa, orientada específicamente a nuestras señales, nuestros modelos de separación y nuestros objetivos de extracción SDV y SDI.
+
+No presupongas que las propuestas iniciales son correctas. Analízalas, corrígelas cuando sea necesario y justifica cada conclusión.
+
+---
+
+1. OBJETIVO GENERAL DEL PROYECTO
+
+Obtener dos señales finales:
+
+- SDV: una versión del Mix que conserve la voz de la forma más natural posible, incluyendo identidad tímbrica, articulación, respiraciones, formantes, armónicos, dinámica, expresividad, reverberación y colas vocales, reduciendo al mismo tiempo la contaminación instrumental.
+- SDI: una versión del Mix que conserve la información instrumental con la mayor naturalidad posible, incluyendo transitorios, ataques, cuerpo del bajo, guitarras, teclados, capas, ambiente, reverberación instrumental y microdetalles, reduciendo la contaminación vocal.
+
+No buscamos simplemente maximizar la supresión de una fuente. La prioridad es conservar la información musical del componente deseado sin introducir deterioros perceptibles.
+
+La separación debe evaluarse tanto por la reducción de bleeding como por la conservación de identidad, naturalidad, contenido espectral, transitorios y coherencia estéreo.
+
+2. NUEVA ARQUITECTURA DE LAS SEÑALES BASE
+
+Hemos decidido revisar las bases anteriores.
+
+Ya no queremos utilizar exclusivamente:
+
+- "B" como base instrumental de SDV.
+- "E" como base vocal de SDI.
+
+Queremos construir dos bases mixtas aprovechando información procedente de las distintas rutas de MOTOR_RR-MK.
+
+Base instrumental para SDV
+
+Elementos disponibles:
+
+- "A": restored.
+- "B": instrumental.
+- "D": voz principal seca, sin reverberación.
+
+La información que queremos estudiar es:
+
+Base SDV = combinación de B y (A − D).
+
+La intención es aprovechar la información instrumental de B y la información complementaria que pueda contener A − D, evitando perder componentes musicales útiles.
+
+Base vocal para SDI
+
+Elementos disponibles:
+
+- "C": reverb/back vocals.
+- "D": voz principal seca.
+- "E": vocals-full.
+
+La información que queremos estudiar es:
+
+Base SDI = combinación de E y (C + D).
+
+La intención es aprovechar la información vocal de E y la información complementaria que pueda contener C + D.
+
+Investigación obligatoria sobre estas mezclas
+
+No des por hecho que las expresiones anteriores deben implementarse mediante una suma directa.
+
+Investiga y compara:
+
+1. Suma aritmética.
+2. Promedio aritmético.
+3. Combinación ponderada.
+4. Combinación con pesos adaptativos, si existe una justificación matemática y práctica.
+5. Otras alternativas que puedan ofrecer mejores resultados.
+
+Determina qué combinación resulta más apropiada para señales de audio reales.
+
+Estudia específicamente:
+
+- Escala y amplitud resultante.
+- Posibles duplicaciones de información.
+- Componentes complementarios y componentes compartidos.
+- Cancelaciones o refuerzos no deseados.
+- Influencia de las diferencias entre las señales.
+- Posible alteración de la información musical.
+- Consecuencias de sumar o promediar señales que no representan fuentes estadísticamente independientes.
+
+No recomiendes normalizar automáticamente las señales para igualar amplitudes si eso puede destruir información relevante. Justifica cualquier operación de escala propuesta.
+
+Si una operación de resta o suma puede ser contraproducente para determinadas condiciones acústicas, explica cuáles y propone alternativas.
+
+3. CUATRO ESTIMACIONES COMPLEMENTARIAS CORE-4
+
+Además de la nueva base mixta, disponemos de cuatro estimaciones independientes obtenidas mediante modelos MVSEP.
+
+Para SDV se utilizan las cuatro estimaciones instrumentales:
+
+- "I_mt171": BS Roformer 124 bands.
+- "I_mt4": MelBand Roformer.
+- "I_mt163": BS PolarFormer 124 bands.
+- "I_mt189": Sub Roformer.
+
+Para SDI se utilizan las cuatro estimaciones vocales correspondientes:
+
+- "V_mt171".
+- "V_mt4".
+- "V_mt163".
+- "V_mt189".
+
+Por tanto, cada rama debe combinar:
+
+SDV: una base instrumental mixta + cuatro estimaciones instrumentales Core-4.
+
+SDI: una base vocal mixta + cuatro estimaciones vocales Core-4.
+
+La base mixta será una quinta estimación, no una señal adicional que deba sumarse directamente al resultado final.
+
+El consenso se calcula por frame y canal. El resultado se resta del Mix original:
+
+- "SDV = Mix − I_consenso"
+- "SDI = Mix − V_consenso"
+
+Investiga si esta arquitectura es matemáticamente apropiada y qué condiciones deben cumplirse para que el consenso represente una buena estimación del componente que se desea sustraer.
+
+4. INVESTIGACIÓN DE MÉTODOS DE AGREGACIÓN
+
+Estudia y compara, como mínimo, los siguientes métodos:
+
+1. Media ponderada ("weighted_mean").
+2. Mediana ("median").
+3. Estimador de Huber.
+4. Hodges–Lehmann.
+5. Media winsorizada al 20 %.
+6. Media recortada al 20 %.
+7. Biweight de Tukey / Tukey M-estimator.
+
+Para cada uno desarrolla:
+
+- Definición matemática exacta.
+- Fórmula aplicable a nuestras cinco estimaciones.
+- Robustez frente a valores atípicos.
+- Sensibilidad a diferencias entre modelos.
+- Eficiencia estadística y condiciones bajo las que se sostiene.
+- Conservación de transitorios y detalles musicales.
+- Comportamiento cuando varios modelos coinciden y uno discrepa.
+- Comportamiento cuando existen dos o más grupos de estimaciones diferentes.
+- Limitaciones con solo cinco estimaciones.
+- Ventajas y desventajas específicas para SDV y SDI.
+
+No afirmes que un estimador es superior simplemente porque tenga mayor robustez estadística. La robustez no equivale necesariamente a una mejor separación musical.
+
+Hodges–Lehmann
+
+Investiga especialmente si su utilización con cinco estimaciones es conveniente.
+
+Analiza la fórmula de medianas de promedios por parejas y determina si es apropiada para señales de audio dependientes temporalmente.
+
+Estudia la diferencia entre aplicarlo por separado a L/R y desarrollar una extensión vectorial para pares estéreo.
+
+No presentes una extensión vectorial como si fuera una definición convencional ya establecida. Si propones una adaptación, desarrolla sus fundamentos, ventajas, limitaciones y requisitos de validación.
+
+Huber y Tukey
+
+Investiga la elección de escala, los parámetros de robustez, los criterios de convergencia y el comportamiento con cinco estimaciones.
+
+Distingue entre las formulaciones escalares y las formulaciones multivariantes o radiales.
+
+5. PROCESAMIENTO ESTÉREO
+
+El motor trabaja con audio estéreo.
+
+No reduzcas el problema a una colección de estimaciones mono sin justificarlo.
+
+Analiza:
+
+- Estimación independiente por canal.
+- Estimación conjunta de pares L/R.
+- Coherencia de la imagen estéreo.
+- Alteraciones de anchura y localización.
+- Diferencias entre transitorios de los canales.
+- Posibles ventajas de los estimadores vectoriales.
+
+Determina qué formulaciones son matemáticamente más adecuadas para conservar la información espacial de las mezclas.
+
+6. COMPARACIÓN Y RECOMENDACIONES
+
+No queremos una clasificación genérica de estimadores.
+
+Necesitamos una recomendación específica para nuestra arquitectura.
+
+Responde:
+
+1. ¿Qué combinación de señales debería utilizarse para construir la base SDV?
+2. ¿Qué combinación debería utilizarse para construir la base SDI?
+3. ¿Es preferible una suma, un promedio o una mezcla ponderada?
+4. ¿Qué método de agregación debería investigarse primero?
+5. ¿Qué métodos deberían conservarse como referencias?
+6. ¿Qué métodos no merecen prioridad y por qué?
+7. ¿Conviene utilizar los mismos métodos para SDV y SDI o existen razones para tratarlos de manera diferente?
+8. ¿Qué riesgos matemáticos o acústicos podrían invalidar las recomendaciones?
+
+Propón una clasificación de prioridad, pero explica los criterios utilizados y el nivel de confianza de cada recomendación.
+
+7. DISEÑO EXPERIMENTAL
+
+Diseña un protocolo experimental que permita comparar los métodos utilizando exactamente las mismas cinco entradas por rama y el mismo Mix.
+
+El protocolo debe permitir separar dos preguntas:
+
+A. Calidad de construcción de la base mixta.
+
+Comparar las diferentes formas de combinar las señales RR-MK antes de agregarlas con Core-4.
+
+B. Calidad del estimador de consenso.
+
+Comparar los diferentes estimadores manteniendo fija la base mixta.
+
+Define criterios para evaluar:
+
+- Conservación de identidad vocal.
+- Naturalidad instrumental.
+- Bleeding residual.
+- Transitorios y ataques.
+- Reverberación y colas.
+- Microdetalles.
+- Coherencia estéreo.
+- Artefactos introducidos.
+- Fidelidad respecto al Mix.
+
+No inventes resultados de pruebas que no se hayan realizado.
+
+Distingue claramente los indicadores objetivos de las evaluaciones auditivas.
+
+8. CONDICIONES Y LÍMITES
+
+- No propongas modificar ni sustituir los motores actuales sin autorización.
+- No presupongas que una fórmula estadísticamente robusta produce mejores resultados perceptuales.
+- No confundas las cinco estimaciones con cinco fuentes independientes.
+- No presupongas que los modelos Core-4 tienen la misma calidad, comportamiento o tipo de error.
+- No propongas una selección automática de modelos ganadores sin demostrar que existe información suficiente para hacerlo.
+- No sacrifiques la naturalidad con el único objetivo de conseguir mayor supresión.
+- No presentes hipótesis como hechos demostrados.
+- No inventes benchmarks, resultados experimentales ni publicaciones.
+- No ignores las limitaciones derivadas de utilizar únicamente cinco estimaciones.
+- No confundas cambios en la construcción de las bases con cambios en los estimadores.
+
+9. FORMATO DEL INFORME FINAL
+
+Organiza tu respuesta en estas secciones:
+
+1. Resumen ejecutivo.
+2. Análisis de la nueva arquitectura de bases mixtas.
+3. Evaluación de suma, promedio y mezcla ponderada.
+4. Comparación matemática de los siete estimadores.
+5. Tratamiento estéreo y adaptaciones vectoriales.
+6. Recomendaciones específicas para SDV.
+7. Recomendaciones específicas para SDI.
+8. Protocolo experimental.
+9. Riesgos, limitaciones y cuestiones no resueltas.
+10. Clasificación final de prioridades.
+11. Conclusión: arquitectura recomendada y razones.
+
+Para cada conclusión importante identifica si se trata de:
+
+- Hecho matemático o estadístico documentado.
+- Evidencia publicada.
+- Inferencia aplicada a nuestro proyecto.
+- Hipótesis pendiente de experimentación.
+
+Incluye referencias bibliográficas verificables, preferentemente publicaciones científicas, documentación técnica y trabajos originales. No inventes citas.
+
+Resultado esperado: un informe técnico que permita decidir, con fundamentos matemáticos y de procesamiento de audio, cómo construir las nuevas bases mixtas SDV/SDI y qué estimadores robustos merecen incorporarse a una futura versión experimental de MOTOR_MVSEP-SGM.
+
+No implementes código. No modifiques la arquitectura. Tu función es investigar, comparar, justificar y formular recomendaciones para una decisión posterior.
