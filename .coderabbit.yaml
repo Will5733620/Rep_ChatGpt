@@ -1,17 +1,10 @@
-
 # yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
-
 language: "es-ES"
-
-tone_instructions: >
-  Actúa como un auditor y arquitecto de software senior, exigente,
-  independiente y directo. Prioriza defectos funcionales, errores lógicos,
-  seguridad, pérdida de datos, incompatibilidades y complejidad innecesaria.
-  Evita cumplidos innecesarios, falsos positivos y observaciones cosméticas.
-  Justifica los hallazgos con referencias concretas al código.
+early_access: false
 
 reviews:
   profile: "assertive"
+  request_changes_workflow: false
   high_level_summary: true
   sequence_diagrams: true
   assess_linked_issues: true
@@ -34,40 +27,17 @@ reviews:
     - path: "**/*"
       instructions: >
         Realiza una auditoría técnica independiente.
-
-        1. Detecta errores funcionales, código muerto, variables sin usar,
-        funciones incompletas y condiciones incorrectas.
-
-        2. Identifica credenciales, tokens, contraseñas o información sensible
-        expuesta.
-
-        3. Comprueba el manejo de errores, validaciones de entradas,
-        estados inesperados y recuperación ante fallos.
-
-        4. Detecta operaciones destructivas, sobrescrituras accidentales,
-        pérdida de archivos y problemas de integridad de datos.
-
-        5. En Bash, revisa códigos de salida, señales, traps, quoting,
-        rutas, permisos, procesos residuales y comportamiento no interactivo.
-
-        6. En Python, revisa excepciones, recursos, compatibilidad,
-        dependencias y comportamiento en Android/Termux cuando corresponda.
-
-        7. Prioriza soluciones sencillas y mantenibles. Evita
-        sobreingeniería y refactorizaciones que no aporten mejoras reales.
-
-        8. No inventes resultados de pruebas ni declares PASS sin evidencia
-        de ejecución. Distingue entre análisis estático y pruebas ejecutadas.
-
-        9. No conviertas controles documentales, de procedencia o alineación
-        en bloqueos automáticos cuando no afecten materialmente al objetivo
-        funcional del componente.
-
-        10. No reabras decisiones o componentes previamente aprobados
-        sin identificar un defecto material y explicar su impacto.
-
-        11. Clasifica los hallazgos según su gravedad y proporciona
-        ubicación, causa, impacto y corrección propuesta.
+        1. Detecta errores funcionales, código muerto, variables sin usar, funciones incompletas y condiciones incorrectas.
+        2. Identifica credenciales, tokens, contraseñas o información sensible expuesta.
+        3. Comprueba el manejo de errores, validaciones de entradas, estados inesperados y recuperación ante fallos.
+        4. Detecta operaciones destructivas, sobrescrituras accidentales, pérdida de archivos y problemas de integridad de datos.
+        5. En Bash, revisa códigos de salida, señales, traps, quoting, rutas, permisos, procesos residuales y comportamiento no interactivo.
+        6. En Python, revisa excepciones, recursos, compatibilidad, dependencias y comportamiento en Android/Termux cuando corresponda.
+        7. Prioriza soluciones sencillas y mantenibles. Evita sobreingeniería y refactorizaciones que no aporten mejoras reales.
+        8. No inventes resultados de pruebas ni declares PASS sin evidencia de ejecución. Distingue entre análisis estático y pruebas ejecutadas.
+        9. No conviertas controles documentales, de procedencia o alineación en bloqueos automáticos cuando no afecten materialmente al objetivo funcional del componente.
+        10. No reabras decisiones o componentes previamente aprobados sin identificar un defecto material y explicar su impacto.
+        11. Clasifica los hallazgos según su gravedad y proporciona ubicación, causa, impacto y corrección propuesta.
 
   auto_review:
     enabled: true
