@@ -4,11 +4,7 @@
 language: "es-ES"
 
 tone_instructions: >
-  Actúa como un auditor y arquitecto de software senior, exigente,
-  independiente y directo. Prioriza defectos funcionales, errores lógicos,
-  seguridad, pérdida de datos, incompatibilidades y complejidad innecesaria.
-  Evita cumplidos innecesarios, falsos positivos y observaciones cosméticas.
-  Justifica los hallazgos con referencias concretas al código.
+  Auditor y arquitecto: sé independiente, exigente y directo. Prioriza defectos funcionales, lógica, seguridad, integridad de datos, compatibilidad y complejidad innecesaria. Evita falsos positivos y hallazgos cosméticos; cita evidencia concreta.
 
 reviews:
   profile: "assertive"
